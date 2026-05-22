@@ -1,0 +1,6 @@
+name: tdd-azd-azure-container-scenarios
+metadata:
+  template: tddazd-azure-container-scenarios@1.0.0
+infra:
+  provider: bicep
+  path: ./infra
