@@ -15,7 +15,7 @@ param location string = 'eastus2'
 
 @description('Environment name used in resource naming (e.g., demo, dev)')
 @minLength(1)
-@maxLength(10)
+@maxLength(20)
 param environment string
 
 @description('Project name for tagging')
