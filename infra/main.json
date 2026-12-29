@@ -4,8 +4,8 @@
   "metadata": {
     "_generator": {
       "name": "bicep",
-      "version": "0.41.2.15936",
-      "templateHash": "9679703089264347898"
+      "version": "0.50.24.23643",
+      "templateHash": "14721904910492129374"
     }
   },
   "parameters": {
@@ -19,7 +19,7 @@
     "environment": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 10,
+      "maxLength": 20,
       "metadata": {
         "description": "Environment name used in resource naming (e.g., demo, dev)"
       }
@@ -35,7 +35,7 @@
       "type": "string",
       "defaultValue": "mcr.microsoft.com/azuredocs/containerapps-helloworld:latest",
       "metadata": {
-        "description": "Container image to deploy across all platforms"
+        "description": "Public container image to deploy to ACI, Container Apps, and App Service"
       }
     }
   },
@@ -70,7 +70,8 @@
         "principalType": "ServicePrincipal"
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'aci-deploy')]"
+        "[resourceId('Microsoft.Resources/deployments', 'aci-deploy')]",
+        "[resourceId('Microsoft.Resources/deployments', 'acr-deploy')]"
       ]
     },
     {
@@ -84,7 +85,8 @@
         "principalType": "ServicePrincipal"
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'container-apps-deploy')]"
+        "[resourceId('Microsoft.Resources/deployments', 'container-apps-deploy')]",
+        "[resourceId('Microsoft.Resources/deployments', 'acr-deploy')]"
       ]
     },
     {
@@ -98,7 +100,8 @@
         "principalType": "ServicePrincipal"
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'app-service-deploy')]"
+        "[resourceId('Microsoft.Resources/deployments', 'app-service-deploy')]",
+        "[resourceId('Microsoft.Resources/deployments', 'acr-deploy')]"
       ]
     },
     {
@@ -130,8 +133,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "9936741624227097963"
+              "version": "0.50.24.23643",
+              "templateHash": "3745208775779142519"
             }
           },
           "parameters": {
@@ -3882,8 +3885,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "3139929702944879865"
+              "version": "0.50.24.23643",
+              "templateHash": "5186851482276526270"
             }
           },
           "parameters": {
@@ -6615,8 +6618,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "18410098944495988562"
+              "version": "0.50.24.23643",
+              "templateHash": "913021942449573747"
             }
           },
           "parameters": {
@@ -7562,8 +7565,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "989940942210770136"
+              "version": "0.50.24.23643",
+              "templateHash": "9503739941496184629"
             }
           },
           "parameters": {
@@ -9321,8 +9324,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "14282639410991925755"
+              "version": "0.50.24.23643",
+              "templateHash": "3570887024224879395"
             }
           },
           "parameters": {
@@ -12486,8 +12489,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "17641109989403375455"
+              "version": "0.50.24.23643",
+              "templateHash": "6937668464243809447"
             }
           },
           "parameters": {
