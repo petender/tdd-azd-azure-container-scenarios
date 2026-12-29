@@ -4,30 +4,29 @@
 
 ## Overview
 
-A comparative demo deploying a single sample Docker container across four Azure container hosting services — Azure Container Instances (ACI), Azure Container Apps (ACA), Azure Kubernetes Service (AKS), and Azure App Service for Containers. All services pull from a shared Azure Container Registry, enabling direct side-by-side comparison of scaling, networking, management overhead, and cost.
+A comparative demo of Azure Container Instances (ACI), Azure Container Apps (ACA), Azure Kubernetes Service (AKS), and Azure App Service for Containers. ACI, ACA, and App Service deploy a public sample image; the AKS workload is a separate manual step. The provisioned Azure Container Registry (ACR) starts empty and is not used to pull the sample image.
 
 ## Architecture
 
 | Service | SKU | Purpose |
 | ------- | --- | ------- |
-| Azure Container Registry | Basic | Shared image registry for all four platforms |
-| Azure Container Instances | 1 vCPU / 1.5 GB | Serverless single-container deployment |
+| Azure Container Registry | Basic | Empty registry for exploration |
+| Azure Container Instances | 1 vCPU / 2 GB | Serverless single-container deployment |
 | Azure Container Apps | Consumption | Managed platform with scale-to-zero |
 | Azure Kubernetes Service | Free tier (1× B2s node) | Full Kubernetes orchestration |
 | App Service Plan | B1 (Basic, Linux) | PaaS container hosting |
 | App Service | B1 (Linux Container) | Container deployment on PaaS |
-| Log Analytics Workspace | Per-GB (Free tier) | Unified telemetry across all platforms |
-| Application Insights | Workspace-based | Application performance monitoring |
+| Log Analytics Workspace | Pay-as-you-go | Monitoring workspace |
+| Application Insights | Workspace-based | Available for instrumented applications |
 
-**Estimated monthly cost:** ~$100–185
-
-![Architecture Diagram](03-des-diagram.png)
+Costs vary with region and usage, including AKS nodes and any public load balancer. Estimate them with the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/).
 
 ## Prerequisites
 
 - [Azure Developer CLI (`azd`)](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd)
 - [Azure CLI (`az`)](https://learn.microsoft.com/cli/azure/install-azure-cli)
-- An Azure subscription with Contributor access
+- An Azure subscription with permission to create resources and role assignments
+- [kubectl](https://kubernetes.io/docs/tasks/tools/) and permission to access the AKS cluster, for the optional AKS workload
 
 ## Deploy
 
@@ -37,14 +36,31 @@ azd init -t <your-repo-url>
 azd up
 ```
 
+The endpoints are public and unauthenticated, and ACI uses HTTP. This is a demo, not a production security configuration. The image tag is mutable; availability and behavior may change.
+
+### Optional: run the sample on AKS
+
+Replace the placeholders with the deployed resource group and AKS cluster names. This creates a public load balancer, which incurs additional charges and exposes the application to the internet.
+
+```bash
+az aks get-credentials --resource-group <resource-group> --name <aks-cluster>
+kubectl create deployment container-demo --image=mcr.microsoft.com/azuredocs/containerapps-helloworld:latest
+kubectl expose deployment container-demo --port=80 --target-port=80 --type=LoadBalancer
+kubectl get service container-demo --watch
+```
+
+Stop watching with Ctrl+C. To remove the workload and its public load balancer before tearing down the resource group, run `kubectl delete service container-demo` and `kubectl delete deployment container-demo`.
+
+The existing ACR role assignments alone do not configure private image pulls. Using ACR requires importing an image, configuring registry authentication for each host, and granting the AKS kubelet identity pull access.
+
 ## What Gets Deployed
 
-- **Container Registry (ACR)** — Basic tier registry with the sample container image
+- **Container Registry (ACR)** — Empty Basic tier registry
 - **Container Instances (ACI)** — Serverless container with public IP
 - **Container Apps (ACA)** — Managed platform with HTTP auto-scaling (0–5 replicas)
-- **Kubernetes Service (AKS)** — Single-node cluster with LoadBalancer service
+- **Kubernetes Service (AKS)** — Single-node cluster; workload and LoadBalancer are optional manual steps
 - **App Service** — Linux container on B1 plan
-- **Log Analytics + App Insights** — Unified monitoring across all four platforms
+- **Log Analytics + App Insights** — Monitoring resources; the public sample is not instrumented for Application Insights
 
 ## Teardown
 

@@ -1,7 +1,7 @@
 // ============================================================================
 // Kubernetes Module — Azure Kubernetes Service (AKS)
 // Free-tier cluster with single B2s node for full Kubernetes orchestration demo.
-// Container workload is deployed via kubectl in deploy.ps1 (post-provision).
+// Deploy the optional container workload separately, as described in the README.
 // ============================================================================
 
 @description('Name of the AKS cluster')

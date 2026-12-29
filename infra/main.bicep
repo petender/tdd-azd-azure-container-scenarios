@@ -1,7 +1,7 @@
 // ============================================================================
 // Azure Container Scenarios — Main Orchestration Template
-// Deploys a sample container to 4 Azure container hosting services
-// from a shared ACR with unified monitoring.
+// Deploys a public sample container to three Azure container hosting services
+// and provisions AKS for a separately deployed workload.
 // ============================================================================
 
 targetScope = 'resourceGroup'
@@ -21,7 +21,7 @@ param environment string
 @description('Project name for tagging')
 param projectName string = 'azure-container-scenarios'
 
-@description('Container image to deploy across all platforms')
+@description('Public container image to deploy to ACI, Container Apps, and App Service')
 param containerImage string = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
 
 // ============================================================================
@@ -143,6 +143,9 @@ resource acrPullForAci 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
     principalId: containerInstances.outputs.principalId
     principalType: 'ServicePrincipal'
   }
+  dependsOn: [
+    containerRegistry
+  ]
 }
 
 resource acrPullForContainerApp 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
@@ -156,6 +159,9 @@ resource acrPullForContainerApp 'Microsoft.Authorization/roleAssignments@2022-04
     principalId: containerApps.outputs.principalId
     principalType: 'ServicePrincipal'
   }
+  dependsOn: [
+    containerRegistry
+  ]
 }
 
 resource acrPullForAppService 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
@@ -169,10 +175,13 @@ resource acrPullForAppService 'Microsoft.Authorization/roleAssignments@2022-04-0
     principalId: appService.outputs.principalId
     principalType: 'ServicePrincipal'
   }
+  dependsOn: [
+    containerRegistry
+  ]
 }
 
-// Note: AKS kubelet identity AcrPull is handled via 'az aks update --attach-acr' in deploy.ps1
-// The kubelet identity is an internal AKS concept not directly accessible via module outputs.
+// The workloads use a public image. Private registry pulls need additional
+// per-service registry configuration and an AcrPull grant for the AKS kubelet.
 
 // ============================================================================
 // Outputs
